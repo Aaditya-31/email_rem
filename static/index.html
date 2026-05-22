@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aether Email Agent: Planner-Executor Pattern</title>
+    
+    <!-- Google Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Style & Icons -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Radiant background glowing accent blobs -->
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <div class="app-container">
+        <!-- TOP HEADER BAR -->
+        <header class="app-header glass">
+            <div class="header-logo">
+                <div class="logo-icon">★</div>
+                <div>
+                    <h1>AETHER <span>Email Agent</span></h1>
+                    <p class="subtitle">Planner-Executor Pattern Sandbox</p>
+                </div>
+            </div>
+            
+            <div class="system-status">
+                <div class="status-indicator" id="mongo-status">
+                    <span class="dot"></span> MongoDB: <span class="lbl">Checking...</span>
+                </div>
+                <div class="status-indicator" id="groq-status">
+                    <span class="dot"></span> Groq API: <span class="lbl">Checking...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- STAT CARDS SECTION -->
+        <section class="stats-grid">
+            <div class="stat-card glass">
+                <div class="stat-icon purple"><i data-lucide="mail"></i></div>
+                <div class="stat-info">
+                    <h3>Total Ingested</h3>
+                    <p class="stat-val" id="stat-emails">0</p>
+                </div>
+            </div>
+            <div class="stat-card glass">
+                <div class="stat-icon red"><i data-lucide="alert-triangle"></i></div>
+                <div class="stat-info">
+                    <h3>High Priority</h3>
+                    <p class="stat-val" id="stat-high">0</p>
+                </div>
+            </div>
+            <div class="stat-card glass">
+                <div class="stat-icon orange"><i data-lucide="bell"></i></div>
+                <div class="stat-info">
+                    <h3>Medium Priority</h3>
+                    <p class="stat-val" id="stat-med">0</p>
+                </div>
+            </div>
+            <div class="stat-card glass">
+                <div class="stat-icon green"><i data-lucide="archive"></i></div>
+                <div class="stat-info">
+                    <h3>Low Priority</h3>
+                    <p class="stat-val" id="stat-low">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN SPLIT WORKSPACE -->
+        <main class="main-layout">
+            
+            <!-- LEFT COLUMN: INPUT SANDBOX & PRESETS -->
+            <div class="panel-left flex-col gap-24">
+                
+                <!-- INPUT FORM -->
+                <div class="glass p-24">
+                    <h2 class="section-title"><i data-lucide="keyboard"></i> Input Sandbox</h2>
+                    <p class="section-desc">Manually enter an email subject and body content to run the agentic workflow.</p>
+                    
+                    <form id="form-process" class="mt-4">
+                        <div class="form-group">
+                            <label for="input-subject">Email Subject</label>
+                            <input type="text" id="input-subject" placeholder="e.g. URGENT Meeting Tomorrow" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="input-body">Email Body Content</label>
+                            <textarea id="input-body" rows="6" placeholder="Type or paste the email contents here..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-full" id="btn-submit">
+                            <i data-lucide="zap"></i> Run Agentic Workflow
+                        </button>
+                    </form>
+                </div>
+
+                <!-- PRESETS CARD -->
+                <div class="glass p-24">
+                    <h3 class="section-title"><i data-lucide="sparkles"></i> Demo Clickable Presets</h3>
+                    <p class="section-desc">Instantly populate inputs to test Planner prioritization rules in one click.</p>
+                    
+                    <div class="presets-grid mt-4">
+                        <div class="preset-pill high" onclick="loadPreset('high')">
+                            <strong>High:</strong> Urgent Meeting Tomorrow
+                        </div>
+                        <div class="preset-pill medium" onclick="loadPreset('medium')">
+                            <strong>Medium:</strong> Project Follow-up Sync
+                        </div>
+                        <div class="preset-pill low" onclick="loadPreset('low')">
+                            <strong>Low:</strong> Weekly Coding Newsletter
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: LIVING AGENTIC TRACE -->
+            <div class="panel-right flex-col gap-24">
+                
+                <!-- AGENT STAGES RESULT -->
+                <div class="glass p-24 min-h-350 flex-col gap-20">
+                    <h2 class="section-title"><i data-lucide="activity"></i> Agent Trace Output</h2>
+                    
+                    <div class="trace-placeholder" id="trace-empty-state">
+                        <i data-lucide="arrow-left-right" class="pulse-icon"></i>
+                        <p>Fill out the email form and click "Run Agentic Workflow" to witness the Planner-Executor trace live.</p>
+                    </div>
+
+                    <div class="trace-results-container hidden" id="trace-container">
+                        <!-- PLANNER STAGE CARD -->
+                        <div class="agent-card planner">
+                            <div class="agent-card-header">
+                                <span class="agent-badge">STAGE 1: PLANNER AGENT</span>
+                                <span class="prio-badge high" id="trace-prio">HIGH</span>
+                            </div>
+                            <div class="agent-card-body">
+                                <h5>Priority Reasoning:</h5>
+                                <p id="trace-reason">...</p>
+                            </div>
+                        </div>
+
+                        <!-- EXECUTOR STAGE CARD -->
+                        <div class="agent-card executor mt-4">
+                            <div class="agent-card-header">
+                                <span class="agent-badge">STAGE 2: EXECUTOR AGENT</span>
+                                <span class="exec-badge">Active</span>
+                            </div>
+                            <div class="agent-card-body">
+                                <h5>Generated Notification Alert:</h5>
+                                <p class="notification-text" id="trace-notification">...</p>
+                                
+                                <div class="strategy-summary mt-4">
+                                    <i data-lucide="shield-check"></i>
+                                    <div>
+                                        <strong>Active Strategy:</strong>
+                                        <span id="trace-strategy">...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- REALTIME AUDIT LOG TERMINAL -->
+                <div class="audit-panel glass">
+                    <div class="audit-header">
+                        <div class="status-dot green"></div>
+                        <h4>System Action Audit trail</h4>
+                        <span class="badge" id="logs-count">0 logs</span>
+                    </div>
+                    <div class="terminal-body" id="audit-logs-terminal">
+                        <div class="log-line system">[System] Init: Live monitoring terminal ready.</div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast notifier container -->
+    <div id="toast-container"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

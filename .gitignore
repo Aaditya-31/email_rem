@@ -1,0 +1,21 @@
+# Environment variables (contains secret Groq API key)
+.env
+.env.local
+.env.*
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Virtual Environment
+venv/
+.venv/
+env/
+
+# OS specific files
+.DS_Store
+Thumbs.db
